@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Haemophilia Surgical Cover Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f1eb;
+    --surface: #ffffff;
+    --surface-warm: #faf7f2;
+    --border: #ddd6c8;
+    --border-strong: #c4b8a6;
+    --burgundy: #7a1828;
+    --burgundy-light: #9b2235;
+    --burgundy-pale: #f5eaec;
+    --gold: #9a6b2a;
+    --gold-pale: #f7f0e4;
+    --navy: #1c2b4a;
+    --text: #1a1410;
+    --text-muted: #6b5f54;
+    --text-light: #9c8f84;
+    --green: #2d6a4f;
+    --green-pale: #e8f4ef;
+    --radius: 4px;
+    --shadow: 0 1px 3px rgba(26,20,16,0.08), 0 4px 16px rgba(26,20,16,0.06);
+    --shadow-lg: 0 8px 32px rgba(26,20,16,0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--navy);
+    color: white;
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(135deg, rgba(122,24,40,0.4) 0%, transparent 60%);
+  }
+  .header-inner {
+    position: relative;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 28px 32px 24px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .header-icon {
+    width: 52px; height: 52px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .header-title h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+  }
+  .header-title p {
+    font-size: 12px;
+    color: rgba(255,255,255,0.6);
+    margin-top: 3px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .header-badge {
+    margin-left: auto;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 3px;
+    padding: 4px 10px;
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    color: rgba(255,255,255,0.6);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /* MAIN LAYOUT */
+  .main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 28px 32px 48px;
+  }
+
+  /* SECTIONS */
+  .section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .section-header {
+    background: var(--surface-warm);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-light);
+    background: var(--border);
+    border-radius: 2px;
+    padding: 2px 6px;
+    letter-spacing: 0.05em;
+  }
+  .section-title {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .section-body {
+    padding: 20px;
+  }
+
+  /* FORM GRID */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .form-grid.three-col { grid-template-columns: 1fr 1fr 1fr; }
+  .form-grid.full { grid-template-columns: 1fr; }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .field.span-2 { grid-column: span 2; }
+  .field.span-3 { grid-column: span 3; }
+
+  label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  input[type="text"],
+  input[type="date"],
+  input[type="number"],
+  select,
+  textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--bg);
+    transition: border-color 0.15s, box-shadow 0.15s;
+    outline: none;
+    appearance: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--burgundy);
+    box-shadow: 0 0 0 3px rgba(122,24,40,0.08);
+    background: white;
+  }
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b5f54' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 36px;
+    cursor: pointer;
+  }
+  textarea { resize: vertical; min-height: 60px; }
+
+  /* INHIBITOR TOGGLE */
+  .toggle-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .toggle {
+    width: 40px; height: 22px;
+    background: var(--border-strong);
+    border-radius: 11px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.2s;
+    flex-shrink: 0;
+    border: none;
+  }
+  .toggle.on { background: var(--burgundy); }
+  .toggle::after {
+    content: '';
+    position: absolute;
+    width: 16px; height: 16px;
+    background: white;
+    border-radius: 50%;
+    top: 3px; left: 3px;
+    transition: left 0.2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  }
+  .toggle.on::after { left: 21px; }
+  .toggle-label { font-size: 13px; color: var(--text-muted); }
+
+  /* CALCULATE BUTTON */
+  .calc-btn {
+    background: var(--burgundy);
+    color: white;
+    border: none;
+    padding: 13px 32px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .calc-btn:hover { background: var(--burgundy-light); }
+  .calc-btn:active { transform: scale(0.99); }
+  .calc-btn svg { width: 16px; height: 16px; }
+
+  .btn-row {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 8px;
+    align-items: center;
+  }
+  .reset-btn {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border-strong);
+    padding: 11px 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .reset-btn:hover { border-color: var(--text-muted); color: var(--text); }
+
+  /* RESULTS */
+  #results-section {
+    display: none;
+  }
+  #results-section.visible {
+    display: block;
+    animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* TREATMENT PLAN */
+  .plan-header {
+    background: var(--burgundy);
+    color: white;
+    padding: 20px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .plan-header::after {
+    content: '🩸';
+    position: absolute;
+    right: 28px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 40px;
+    opacity: 0.15;
+  }
+  .plan-org {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 6px;
+  }
+  .plan-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 1.3;
+  }
+  .plan-subtitle {
+    font-size: 13px;
+    color: rgba(255,255,255,0.75);
+    margin-top: 4px;
+  }
+
+  /* PATIENT CARD */
+  .patient-card {
+    background: var(--navy);
+    color: white;
+    padding: 16px 20px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .pt-field { display: flex; flex-direction: column; gap: 2px; }
+  .pt-label {
+    font-size: 9px;
+    font-family: 'DM Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.45);
+  }
+  .pt-value {
+    font-size: 13px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.9);
+  }
+
+  /* TREATMENT TABLE */
+  .treatment-block {
+    padding: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .treatment-block:last-child { border-bottom: none; }
+
+  .treatment-block-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .tbt-pill {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 3px 8px;
+    border-radius: 2px;
+    font-weight: 500;
+  }
+  .tbt-pill.factor { background: var(--burgundy-pale); color: var(--burgundy); }
+  .tbt-pill.adjuvant { background: var(--gold-pale); color: var(--gold); }
+  .tbt-pill.bypass { background: #fde8e8; color: #c0392b; }
+  .tbt-pill.platelet { background: var(--green-pale); color: var(--green); }
+  .tbt-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 16px;
+    color: var(--text);
+  }
+
+  .dose-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .dose-table th {
+    background: var(--surface-warm);
+    text-align: left;
+    padding: 8px 12px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+  }
+  .dose-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    vertical-align: top;
+  }
+  .dose-table tr:last-child td { border-bottom: none; }
+  .dose-table tr.pre-op td { background: rgba(122,24,40,0.03); }
+  .dose-table .day-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .dose-val {
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--burgundy);
+    font-family: 'DM Mono', monospace;
+  }
+  .dose-unit {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-left: 3px;
+  }
+  .freq-tag {
+    display: inline-block;
+    background: var(--border);
+    border-radius: 2px;
+    padding: 2px 6px;
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    color: var(--text-muted);
+  }
+
+  /* NOTES */
+  .notes-block {
+    background: var(--surface-warm);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin: 16px 20px 20px;
+  }
+  .notes-block h4 {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  .notes-block ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .notes-block li {
+    font-size: 12px;
+    color: var(--text-muted);
+    padding-left: 14px;
+    position: relative;
+    line-height: 1.5;
+  }
+  .notes-block li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    color: var(--border-strong);
+  }
+  .notes-block li.warning {
+    color: #a0390a;
+  }
+  .notes-block li.warning::before { color: #c0392b; }
+
+  /* SIGNATURE BLOCK */
+  .sig-block {
+    padding: 16px 20px;
+    background: var(--surface-warm);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .sig-left { font-size: 11px; color: var(--text-light); }
+  .sig-right { text-align: right; }
+  .sig-name { font-family: 'DM Serif Display', serif; font-size: 15px; color: var(--text); }
+  .sig-cred { font-size: 10px; color: var(--text-muted); font-family: 'DM Mono', monospace; margin-top: 2px; }
+
+  /* PRINT BTN */
+  .print-btn {
+    background: var(--gold);
+    color: white;
+    border: none;
+    padding: 11px 24px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    border-radius: var(--radius);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.15s;
+  }
+  .print-btn:hover { background: #b07d3a; }
+
+  .results-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 16px;
+  }
+
+  /* ALERT */
+  .alert {
+    background: #fef3cd;
+    border: 1px solid #f0c040;
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    font-size: 12px;
+    color: #7a5a00;
+    margin: 0 20px 16px;
+  }
+  .alert.danger {
+    background: #fde8e8;
+    border-color: #f0a0a0;
+    color: #8b0000;
+  }
+
+  /* REVIEW TAG */
+  .review-box {
+    background: var(--green-pale);
+    border: 1px solid #a8d5bb;
+    border-radius: var(--radius);
+    padding: 12px 18px;
+    margin: 0 20px 8px;
+    font-size: 12px;
+    color: var(--green);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .review-box svg { flex-shrink: 0; }
+
+  /* PRINT STYLES */
+  @media print {
+    body { background: white; font-size: 12px; }
+    .main { padding: 0; max-width: 100%; }
+    .section:not(#results-section) { display: none; }
+    #results-section { display: block !important; }
+    .results-actions { display: none; }
+    .header { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .plan-header, .patient-card, .dose-table th { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="header-icon">🩸</div>
+    <div class="header-title">
+      <h1>Haemophilia Surgical Cover Calculator</h1>
+      <p>WFH Guidelines 3rd Edition · HTC Rawalpindi Protocols</p>
+    </div>
+    <div class="header-badge">v2021.3</div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- SECTION 1: PATIENT BIODATA -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <span class="section-title">Patient Biodata</span>
+    </div>
+    <div class="section-body">
+      <div class="form-grid three-col">
+        <div class="field">
+          <label>Patient Name</label>
+          <input type="text" id="pt-name" placeholder="Full name">
+        </div>
+        <div class="field">
+          <label>Registration No.</label>
+          <input type="text" id="pt-reg" placeholder="Reg #">
+        </div>
+        <div class="field">
+          <label>Age</label>
+          <input type="text" id="pt-age" placeholder="e.g. 12 years">
+        </div>
+        <div class="field">
+          <label>Weight (kg) *</label>
+          <input type="number" id="pt-weight" placeholder="Weight in kg" min="1" max="200" step="0.5">
+        </div>
+        <div class="field">
+          <label>Date</label>
+          <input type="date" id="pt-date">
+        </div>
+        <div class="field">
+          <label>Attending Clinician</label>
+          <input type="text" id="pt-clinician" placeholder="Dr. Name">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: DIAGNOSIS -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <span class="section-title">Diagnosis & Procedure</span>
+    </div>
+    <div class="section-body">
+      <div class="form-grid">
+        <div class="field">
+          <label>Diagnosis</label>
+          <select id="diagnosis" onchange="updateProcedures()">
+            <option value="">— Select Diagnosis —</option>
+            <option value="haemophilia_a">Haemophilia A (FVIII Deficiency)</option>
+            <option value="haemophilia_a_inhibitor">Haemophilia A with Inhibitors</option>
+            <option value="haemophilia_b">Haemophilia B (FIX Deficiency)</option>
+            <option value="vwd_severe">Von Willebrand Disease (Severe / Type 3)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Procedure / Indication</label>
+          <select id="procedure">
+            <option value="">— Select Procedure —</option>
+          </select>
+        </div>
+        <div class="field" id="inhibitor-field" style="display:none">
+          <label>Inhibitor Status</label>
+          <div class="toggle-field">
+            <button class="toggle" id="inhibitor-toggle" onclick="toggleInhibitor()"></button>
+            <span class="toggle-label" id="inhibitor-label">Negative</span>
+          </div>
+        </div>
+        <div class="field">
+          <label>Operation Details (optional)</label>
+          <input type="text" id="pt-operation" placeholder="e.g. Hernia repair, LSCS, etc.">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3: NOTES -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <span class="section-title">Additional Notes (optional)</span>
+    </div>
+    <div class="section-body">
+      <textarea id="extra-notes" placeholder="Any additional clinical notes to include on the plan..."></textarea>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="reset-btn" onclick="resetForm()">Reset</button>
+    <button class="calc-btn" onclick="calculate()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-4"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2"/><path d="M12 12v5m-2-2.5h4"/></svg>
+      Generate Treatment Plan
+    </button>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results-section" class="section">
+    <div id="plan-output"></div>
+  </div>
+
+  <div class="results-actions" id="results-actions" style="display:none">
+    <button class="print-btn" onclick="window.print()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      Print / Save PDF
+    </button>
+  </div>
+
+</div>
+
+<script>
+// ====================== DATA ======================
+
+const PROCEDURES = {
+  haemophilia_a: [
+    { value: 'major_surgery', label: 'Major Surgery' },
+    { value: 'circumcision', label: 'Circumcision' },
+    { value: 'dental_simple', label: 'Dental — Simple Extraction (2–3 teeth)' },
+    { value: 'dental_complex', label: 'Dental — Complicated Extraction (>3 / molar / infected)' },
+    { value: 'joint_bleed', label: 'Joint / Soft Tissue Bleed Management' },
+    { value: 'gi_bleed', label: 'GIT Bleed' },
+    { value: 'gu_bleed', label: 'Genitourinary Bleed' },
+    { value: 'throat_neck', label: 'Throat / Neck Bleed' },
+    { value: 'nose_gum', label: 'Nose / Gum Bleed' },
+    { value: 'synoviorthesis', label: 'Rifampicin Synoviorthesis' },
+  ],
+  haemophilia_a_inhibitor: [
+    { value: 'icb_inhibitor', label: 'Intracranial Bleed (with Inhibitors)' },
+  ],
+  haemophilia_b: [
+    { value: 'major_surgery', label: 'Major Surgery' },
+    { value: 'circumcision', label: 'Circumcision' },
+    { value: 'joint_bleed', label: 'Joint / Soft Tissue Bleed Management' },
+    { value: 'gi_bleed', label: 'GIT Bleed' },
+    { value: 'gu_bleed', label: 'Genitourinary Bleed' },
+    { value: 'throat_neck', label: 'Throat / Neck Bleed' },
+    { value: 'nose_gum', label: 'Nose / Gum Bleed' },
+  ],
+  vwd_severe: [
+    { value: 'major_surgery', label: 'Major Surgery' },
+    { value: 'circumcision', label: 'Circumcision' },
+    { value: 'delivery', label: 'Delivery / Labour Cover' },
+    { value: 'vsd_repair', label: 'VSD Repair (Cardiac Surgery)' },
+    { value: 'gi_bleed', label: 'GIT Bleed (Type 3)' },
+  ],
+};
+
+// ====================== UI HELPERS ======================
+
+function updateProcedures() {
+  const diag = document.getElementById('diagnosis').value;
+  const procSel = document.getElementById('procedure');
+  const inhibField = document.getElementById('inhibitor-field');
+  procSel.innerHTML = '<option value="">— Select Procedure —</option>';
+  if (diag && PROCEDURES[diag]) {
+    PROCEDURES[diag].forEach(p => {
+      const o = document.createElement('option');
+      o.value = p.value;
+      o.textContent = p.label;
+      procSel.appendChild(o);
+    });
+  }
+  inhibField.style.display = (diag === 'haemophilia_a') ? 'flex' : 'none';
+}
+
+let inhibitorOn = false;
+function toggleInhibitor() {
+  inhibitorOn = !inhibitorOn;
+  const t = document.getElementById('inhibitor-toggle');
+  const l = document.getElementById('inhibitor-label');
+  t.classList.toggle('on', inhibitorOn);
+  l.textContent = inhibitorOn ? 'Positive' : 'Negative';
+}
+
+function resetForm() {
+  document.querySelectorAll('input, select, textarea').forEach(el => el.value = '');
+  document.getElementById('procedure').innerHTML = '<option value="">— Select Procedure —</option>';
+  document.getElementById('inhibitor-field').style.display = 'none';
+  inhibitorOn = false;
+  document.getElementById('inhibitor-toggle').classList.remove('on');
+  document.getElementById('inhibitor-label').textContent = 'Negative';
+  document.getElementById('results-section').classList.remove('visible');
+  document.getElementById('results-actions').style.display = 'none';
+}
+
+// ====================== CALCULATION ENGINE ======================
+
+function r(val) { return Math.round(val); }
+function d(perKg, wt) { return r(perKg * wt); }
+
+function calculate() {
+  const wt = parseFloat(document.getElementById('pt-weight').value);
+  const diag = document.getElementById('diagnosis').value;
+  const proc = document.getElementById('procedure').value;
+  const name = document.getElementById('pt-name').value || '—';
+  const reg = document.getElementById('pt-reg').value || '—';
+  const age = document.getElementById('pt-age').value || '—';
+  const dateVal = document.getElementById('pt-date').value;
+  const clinician = document.getElementById('pt-clinician').value || '—';
+  const operation = document.getElementById('pt-operation').value || '';
+  const extraNotes = document.getElementById('extra-notes').value || '';
+  const dateStr = dateVal ? new Date(dateVal).toLocaleDateString('en-GB', {day:'2-digit',month:'long',year:'numeric'}) : new Date().toLocaleDateString('en-GB', {day:'2-digit',month:'long',year:'numeric'});
+
+  if (!wt || !diag || !proc) {
+    alert('Please fill in: Weight, Diagnosis, and Procedure.');
+    return;
+  }
+
+  let plan = buildPlan(diag, proc, wt);
+  if (!plan) { alert('Protocol not found for selected combination.'); return; }
+
+  const diagLabels = {
+    haemophilia_a: 'Haemophilia A (FVIII Deficiency)',
+    haemophilia_a_inhibitor: 'Haemophilia A with Inhibitors',
+    haemophilia_b: 'Haemophilia B (FIX Deficiency)',
+    vwd_severe: 'Von Willebrand Disease (Severe)',
+  };
+  const procLabels = {
+    major_surgery: 'Major Surgery', circumcision: 'Circumcision',
+    dental_simple: 'Dental — Simple Extraction', dental_complex: 'Dental — Complicated Extraction',
+    joint_bleed: 'Joint / Soft Tissue Bleed', gi_bleed: 'GIT Bleed', gu_bleed: 'Genitourinary Bleed',
+    throat_neck: 'Throat / Neck Bleed', nose_gum: 'Nose / Gum Bleed', synoviorthesis: 'Rifampicin Synoviorthesis',
+    icb_inhibitor: 'Intracranial Bleed (Inhibitors)', delivery: 'Delivery Cover', vsd_repair: 'VSD Repair',
+  };
+
+  const html = renderPlan(plan, {
+    name, reg, age, wt, dateStr, clinician, operation,
+    diagLabel: diagLabels[diag], procLabel: procLabels[proc],
+    extraNotes,
+  });
+
+  document.getElementById('plan-output').innerHTML = html;
+  const rs = document.getElementById('results-section');
+  rs.classList.add('visible');
+  document.getElementById('results-actions').style.display = 'flex';
+  rs.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ====================== PROTOCOL DEFINITIONS ======================
+
+function buildPlan(diag, proc, wt) {
+  const plans = {
+
+    // ---- HAEMOPHILIA A ----
+    haemophilia_a_major_surgery: {
+      title: 'Major Surgery',
+      agents: [
+        {
+          type: 'factor', pill: 'factor', name: 'Factor VIII Concentrate',
+          rows: [
+            { phase: 'Pre-Op', label: 'Pre-Op (1 hr before)', dose: d(40,wt), unit: 'IU', route: 'I/V stat', freq: 'Single dose' },
+            { phase: 'Post-Op', label: 'Day 1–3', dose: d(20,wt), unit: 'IU', route: 'I/V stat', freq: 'Once daily' },
+            { phase: 'Post-Op', label: 'Day 4–6', dose: d(15,wt), unit: 'IU', route: 'I/V stat', freq: 'Once daily' },
+            { phase: 'Post-Op', label: 'Day 7–14', dose: d(5,wt), unit: 'IU', route: 'I/V stat', freq: 'Once daily' },
+          ]
+        },
+        {
+          type: 'adjuvant', pill: 'adjuvant', name: 'Tranexamic Acid (Transamine)',
+          rows: [
+            { phase: 'Pre-Op', label: 'Night before (start)', dose: d(15,wt), unit: 'mg', route: 'P.O', freq: 'TDS' },
+            { phase: 'Post-Op', label: 'Continue for 10 days', dose: d(15,wt), unit: 'mg', route: 'P.O', freq: 'TDS' },
+          ]
+        },
+      ],
+      review: 'Haematology review 2 weeks post-operation.',
+      notes: [
+        'Proposed outline — tailor to patient requirement until haemostasis achieved.',
+        'In case of adequate factor cover, explore surgical cause of bleeding.',
+        'No Aspirin. No I/M injections.',
+      ],
+    },
+
+    haemophilia_a_circumcision: {
+      title: 'Circumcision',
+      agents: [
+        {
+          type: 'factor', pill: 'factor', name: 'Factor VIII Concentrate',
+          rows: [
+            { phase: 'Pre-Op', label: 'Day of procedure', dose: `${d(20,wt)}–${d(40,wt)}`, unit: 'IU', route: 'I/V stat', freq: 'Single dose' },
+            { phase: 'Post-Op', label: 'Day 1–5', dose: `${d(10,wt)}–${d(25,wt)}`, unit: 'IU', route: 'I/V stat', freq: 'Once daily' },
+          ]
+        },
+        {
+          type: 'adjuvant', pill: 'adjuvant', name: 'Tranexamic Acid (Transamine)',
+          rows: [
+            { phase: 'Pre-Op', label: 'Night before (start)', dose: d(15,wt), unit: 'mg', route: 'P.O', freq: 'TDS' },
+            { phase: 'Post-Op', label: 'Continue for 10 days', dose: d(15,wt), unit: 'mg', route: 'P.O', freq: 'TDS' },
+          ]
+        },
+      ],
+      notes: [
+        'Apply Transamine (ampoule/capsule) locally to procedure site until complete healing.',
+        'Tailor according to patient requirements until haemostasis achieved.',
+        'No Aspirin. No I/M injections.',
+      ],
+    },
+
+    haemophilia_a_dental_simple: {
+      title: 'Simple Dental Extraction (2–3 teeth)',
+      agents: [
+        {
+          type: 'factor', pill: 'factor', name: 'Factor VIII Concentrate',
+          rows: [
+            { phase: 'Pre-Op', label: 'Loading dose (30 min before)', dose: `${d(20,wt)}–${d(40,wt)}`, unit: 'IU', route: 'I/V stat', freq: 'Single dose' },
+            { phase: 'Post-Op', label: 'Post-procedure (only if bleeding)', dose: 'As required', unit: '', route: 'I/V stat', freq: 'PRN' },
+          ]
+        },
+        {
+          type: 'adjuvant', pill: 'adjuvant', name: 'Tranexamic Acid (Transamine)',
+          rows: [
+            { phase: 'Pre-Op', label: 'Night before (start)', dose: d(20,wt), unit: 'mg', route: 'P.O', freq: 'TDS' },
+            { phase: 'Post-Op', label: 'Temporary teeth: 5–7 days', dose: d(20,wt), unit: 'mg', route: 'P.O', freq: 'TDS' },
+            { phase: 'Post-Op', label: 'Permanent teeth: 10 days', dose: d(20,wt), unit: 'mg', route: 'P.O', freq: 'TDS' },
+          ]
+        },
+      ],
+      notes: [
+        'Apply Transamine locally at extraction site.',
+        'Antibiotics if clinically indicated for infection management.',
+        'Dental review next day.',
+        'Soft diet for 3–5 days.',
+        'No Aspirin. No I/M injections.',
+        'Report any prolonged bleeding or difficulty speaking/breathing.',
+      ],
+    },
+
+    haemophilia_a_dental_complex: {
+      title: 'Complicated Dental Extraction (>3 teeth / molar / infected)',
+      agents: [
+        {
+          type: 'factor', pill: 'factor', name: 'Factor VIII Concentrate',
+          rows: [
+            { phase: 'Pre-Op', label: 'Loading dose (30 min before)', dose: `${d(40,wt)}–${d(80,wt)}`, unit: 'IU', route: 'I/V stat', freq: 'Single dose' },
+            { phase: 'Post-Op', label: 'Day 1–3 to Day 5 (depending on condition)', dose: `${d(20,wt)}–${d(40,wt)}`, unit: 'IU', route: 'I/V stat', freq: 'Once daily' },
+          ]
+        },
+        {
+          type: 'adjuvant', pill: 'adjuvant', name: 'Tranexamic Acid (Transamine)',
+          rows: [
+            { phase: 'Pre-Op', label: 'Night before (start)', dose: d(20,wt), unit: 'mg', route: 'P.O', freq: 'TDS' },
+            { phase: 'Post-Op', label: 'Continue 5–10 days', dose: d(20,wt), unit: 'mg', route: '6-hourly', freq: 'QDS' },
+          ]
+        },
+      ],
+      notes: [
+        'Requires ward admission.',
+        'Apply Transamine locally at extraction site.',
+        'Soft diet for 3–5 days.',
+        'No Aspirin. No I/M injections.',
+        'Report any prolonged bleeding or difficulty speaking/breathing.',
+      ],
+    },
+
+    haemophilia_a_joint_bleed: {
+      title: 'Joint / Soft Tissue Bleed',
+      agents: [
+        {
+          type: 'factor', pill: 'factor', name: 'Factor VIII Concentrate',
+          rows: [
+            { phase: 'Treatment', label: 'Day 1–2', dose: d(20,wt), unit: 'IU', route: 'I/V stat', freq: 'Once daily' },
+          ]
+        },
+      ],
+      notes: [
+        'Rest and immobilisation of affected joint.',
+        'Adequate analgesia — No Aspirin.',
+        'RICE: Rest, Immobilisation, Compression, Elevation.',
+        'Physiotherapy after acute phase.',
+        'Regular observation for nerve / vascular damage.',
+      ],
+    },
+
+    haemophilia_a_gi_bleed: {
+      title: 'GIT Bleed (Haematemesis / Melaena)',
+      agents: [
+        {
+          type: 'factor', pill: 'factor', name: 'Factor VIII Concentrate',
+          rows: [
+            { phase: 'Treatment', label: 'Day 1–3', dose: d(20,wt), unit: 'IU', route: 'I/V stat', freq: 'Once daily' },
+            { phase: 'Treatment', label: 'Day 4–7', dose: d(10,wt), unit: 'IU', route: 'I/V stat', freq: 'Once daily' },
+          ]
+        },
+        {
+          type: 'adjuvant', pill: 'adjuvant', name: 'Tranexamic Acid (Transamine)',
+          rows: [
+            { phase: 'Treatment', label: 'Throughout', dose: 500, unit: 'mg', route: 'P.O / I/V', freq: 'QDS' },
+          ]
+        },
+      ],
+      notes: [
+        'Blood transfusion if required.',
+        'Endoscopy to exclude ulcer, varices, polyp, or haemorrhoids.',
+      ],
+    },
+
+    haemophilia_a_gu_bleed: {
+      title: 'Genitourinary Bleed',
+      agents: [
+        {
+          type: 'factor', pill: 'factor', name: 'Factor VIII Concentrate',
+          rows: [
+            { phase: 'Treatment', label: 'Day 1–5 (10–20 IU/kg range)', dose: `${d(10,wt)}–${d(20,wt)}`, unit: 'IU', route: 'I/V stat', freq: 'Once daily' },
+          ]
+        },
+      ],
+      notes: [
+        'Tranexamic acid is CONTRAINDICATED in GU bleeds.',
+        'Urine culture to exclude UTI.',
+        'Investigate for underlying pathology.',
+        'Abdominal USG for renal stone.',
+      ],
+      warnings: ['Tranexamic acid is CONTRAINDICATED — DO NOT USE.'],
+    },
+
+    haemophilia_a_throat_neck: {
+      title: 'Throat / Neck Bleed',
+      agents: [
+        {
+          type: 'factor', pill: 'factor', name: 'Factor VIII Concentrate',
+          rows: [
+            { phase: 'Treatment', label: 'Day 1–3', dose: d(25,wt), unit: 'IU', route: 'I/V stat', freq: 'Once daily' },
+            { phase: 'Treatment', label: 'Day 4–7', dose: d(10,wt), unit: 'IU', route: 'I/V stat', freq: 'Once daily' },
+          ]
+        },
+      ],
+      notes: [
+        'HIGH RISK of airway obstruction — monitor closely.',
+        'Ensure airway management plan is in place.',
+      ],
+      warnings: ['Risk of airway obstruction — urgent airway monitoring required.'],
+    },
+
+    haemophilia_a_nose_gum: {
+      title: 'Nose / Gum Bleed',
+      agents: [
+        {
+          type: 'factor', pill: 'factor', name: 'Factor VIII Concentrate',
+          rows: [
+            { phase: 'Treatment', label: 'Single dose (as needed)', dose: d(10,wt), unit: 'IU', route: 'I/V stat', freq: 'PRN' },
+          ]
+        },
+        {
+          type: 'adjuvant', pill: 'adjuvant', name: 'Tranexamic Acid (Transamine)',
+          rows: [
+            { phase: 'Treatment', label: 'Systemic + topical', dose: d(15,wt), unit: 'mg', route: 'P.O / I/V + local', freq: 'TDS' },
+          ]
+        },
+      ],
+      notes: [
+        'Apply Transamine locally to the bleeding site.',
+        'For epistaxis: apply petroleum jelly in nostrils with cotton buds regularly after bleeding stops.',
+        'ENT opinion for Little\'s area bleeding — local cautery if required.',
+      ],
+    },
+
+    haemophilia_a_synoviorthesis: {
+      title: 'Rifampicin Synoviorthesis',
+      agents: [
+        {
+          type: 'factor', pill: 'factor', name: 'Factor VIII Concentrate',
+          rows: [
+            { phase: 'Pre-Injection', label: 'Pre-injection cover', dose: d(20,wt), unit: 'IU', route: 'I/V stat', freq: 'Single dose' },
+            { phase: 'Day 8', label: 'Repeat injection cover (Day 8)', dose: d(20,wt), unit: 'IU', route: 'I/V stat', freq: 'Single dose' },
+          ]
+        },
+        {
+          type: 'adjuvant', pill: 'adjuvant', name: 'Tranexamic Acid (Transamine)',
+          rows: [
+            { phase: 'Pre-Op', label: 'Night before, continue 5–7 days', dose: d(15,wt), unit: 'mg', route: 'P.O', freq: 'TDS' },
+          ]
+        },
+      ],
+      rifampicin: true,
+      notes: [
+        'Rifampicin dose: Knee joint — 600 mg in 7–10 ml NS intra-articular; Elbow joint — 300 mg in 3–5 ml NS intra-articular.',
+        'Splint the joint and rest post-injection.',
+        'Ice treatment for 24–48 hours.',
+        'Synoviorthesis proforma to be filled in all cases.',
+        'Day 8: Repeat injection.',
+      ],
+    },
+
+    // ---- HAEMOPHILIA A WITH INHIBITORS ----
+    haemophilia_a_inhibitor_icb_inhibitor: {
+      title: 'Intracranial Bleed — Haemophilia A with Inhibitors',
+      agents: [
+        {
+          type: 'bypass', pill: 'bypass', name: 'FEIBA (aPCC)',
+          rows: [
+            { phase: 'Option 1', label: 'Day 1–14 (twice daily)', dose: d(90,wt), unit: 'IU', route: 'I/V stat', freq: 'BD (max 100 IU/kg/dose)' },
+          ]
+        },
+        {
+          type: 'bypass', pill: 'bypass', name: 'rFVIIa (NovoSeven)',
+          rows: [
+            { phase: 'Option 2', label: 'Day 1–14 (every 2–4 hours)', dose: `${d(60,wt)}–${d(135,wt)} µg`, unit: '', route: 'I/V stat', freq: '2–4 hourly' },
+          ]
+        },
+      ],
+      notes: [
+        'MEDICAL EMERGENCY — start treatment immediately on suspicion. Do not wait for investigations.',
+        'All post-traumatic head injuries and significant headaches to be treated as ICB.',
+        'If not responding to either option alone: sequential FEIBA → rFVIIa after 6 hrs → FEIBA after another 6 hrs.',
+        'Review weekly at HTC.',
+        'Counsel regarding re-bleeding — advise to report headache, vomiting, drowsiness.',
+        'Single FEIBA dose must not exceed 100 IU/kg.',
+      ],
+      warnings: [
+        'EMERGENCY PROTOCOL — treat immediately, do not await investigation results.',
+        'Single FEIBA dose cap: 100 IU/kg.',
+      ],
+    },
+
+    // ---- HAEMOPHILIA B ----
+    haemophilia_b_major_surgery: {
+      title: 'Major Surgery',
+      agents: [
+        {
+          type: 'factor', pill: 'factor', name: 'Factor IX Concentrate',
+          rows: [
+            { phase: 'Pre-Op', label: 'Pre-Op (1 hr before)', dose: d(60,wt), unit: 'IU', route: 'I/V stat', freq: 'Single dose' },
+            { phase: 'Post-Op', label: 'Day 1–3', dose: d(40,wt), unit: 'IU', route: 'I/V stat', freq: 'Once daily' },
+            { phase: 'Post-Op', label: 'Day 4–6', dose: d(30,wt), unit: 'IU', route: 'I/V stat', freq: 'Once daily' },
+            { phase: 'Post-Op', label: 'Day 7–14', dose: d(10,wt), unit: 'IU', route: 'I/V stat', freq: 'Once daily' },
+          ]
+        },
+        {
+          type: 'adjuvant', pill: 'adjuvant', name: 'Tranexamic Acid (Transamine)',
+          rows: [
+            { phase: 'Pre-Op', label: 'Night before (start)', dose: d(15,wt), unit: 'mg', route: 'P.O', freq: 'TDS' },
+            { phase: 'Post-Op', label: 'Continue for 10 days', dose: d(15,wt), unit: 'mg', route: 'P.O', freq: 'TDS' },
+          ]
+        },
+      ],
+      review: 'Haematology review 2 weeks post-operation.',
+      notes: [
+        'Tailor to patient requirements until haemostasis achieved.',
+        'In case of adequate factor cover, explore surgical cause of bleeding.',
+        'No Aspirin. No I/M injections.',
+      ],
+    },
+
+    haemophilia_b_circumcision: {
+      title: 'Circumcision',
+      agents: [
+        {
+          type: 'factor', pill: 'factor', name: 'Factor IX Concentrate',
+          rows: [
+            { phase: 'Pre-Op', label: 'Day of procedure', dose: `${d(40,wt)}–${d(80,wt)}`, unit: 'IU', route: 'I/V stat', freq: 'Single dose' },
+            { phase: 'Post-Op', label: 'Day 1–5', dose: `${d(20,wt)}–${d(50,wt)}`, unit: 'IU', route: 'I/V stat', freq: 'Once daily' },
+          ]
+        },
+        {
+          type: 'adjuvant', pill: 'adjuvant', name: 'Tranexamic Acid (Transamine)',
+          rows: [
+            { phase: 'Pre-Op', label: 'Night before (start)', dose: d(15,wt), unit: 'mg', route: 'P.O', freq: 'TDS' },
+            { phase: 'Post-Op', label: 'Continue for 10 days', dose: d(15,wt), unit: 'mg', route: 'P.O', freq: 'TDS' },
+          ]
+        },
+      ],
+      notes: [
+        'Apply Transamine locally to procedure site until complete healing.',
+        'Tailor according to patient requirements until haemostasis achieved.',
+        'No Aspirin. No I/M injections.',
+      ],
+    },
+
+    haemophilia_b_joint_bleed: {
+      title: 'Joint / Soft Tissue Bleed',
+      agents: [
+        {
+          type: 'factor', pill: 'factor', name: 'Factor IX Concentrate',
+          rows: [
+            { phase: 'Treatment', label: 'Day 1–2', dose: d(40,wt), unit: 'IU', route: 'I/V stat', freq: 'Once daily' },
+          ]
+        },
+      ],
+      notes: [
+        'Rest and immobilisation of affected joint.',
+        'Adequate analgesia — No Aspirin.',
+        'RICE: Rest, Immobilisation, Compression, Elevation.',
+        'Physiotherapy after acute phase.',
+        'Regular observation for nerve / vascular damage.',
+      ],
+    },
+
+    haemophilia_b_gi_bleed: {
+      title: 'GIT Bleed (Haematemesis / Melaena)',
+      agents: [
+        {
+          type: 'factor', pill: 'factor', name: 'Factor IX Concentrate',
+          rows: [
+            { phase: 'Treatment', label: 'Day 1–3', dose: d(40,wt), unit: 'IU', route: 'I/V stat', freq: 'Once daily' },
+            { phase: 'Treatment', label: 'Day 4–7', dose: d(20,wt), unit: 'IU', route: 'I/V stat', freq: 'Once daily' },
+          ]
+        },
+        {
+          type: 'adjuvant', pill: 'adjuvant', name: 'Tranexamic Acid (Transamine)',
+          rows: [
+            { phase: 'Treatment', label: 'Throughout', dose: 500, unit: 'mg', route: 'P.O / I/V', freq: 'QDS' },
+          ]
+        },
+      ],
+      notes: [
+        'Blood transfusion if required.',
+        'Endoscopy to exclude ulcer, varices, polyp, or haemorrhoids.',
+      ],
+    },
+
+    haemophilia_b_gu_bleed: {
+      title: 'Genitourinary Bleed',
+      agents: [
+        {
+          type: 'factor', pill: 'factor', name: 'Factor IX Concentrate',
+          rows: [
+            { phase: 'Treatment', label: 'Day 1–5 (20–40 IU/kg range)', dose: `${d(20,wt)}–${d(40,wt)}`, unit: 'IU', route: 'I/V stat', freq: 'Once daily' },
+          ]
+        },
+      ],
+      notes: [
+        'Tranexamic acid is CONTRAINDICATED in GU bleeds.',
+        'Urine culture to exclude UTI.',
+        'Investigate for underlying pathology.',
+        'Abdominal USG for renal stone.',
+      ],
+      warnings: ['Tranexamic acid is CONTRAINDICATED — DO NOT USE.'],
+    },
+
+    haemophilia_b_throat_neck: {
+      title: 'Throat / Neck Bleed',
+      agents: [
+        {
+          type: 'factor', pill: 'factor', name: 'Factor IX Concentrate',
+          rows: [
+            { phase: 'Treatment', label: 'Day 1–3', dose: d(50,wt), unit: 'IU', route: 'I/V stat', freq: 'Once daily' },
+            { phase: 'Treatment', label: 'Day 4–7', dose: d(30,wt), unit: 'IU', route: 'I/V stat', freq: 'Once daily' },
+          ]
+        },
+      ],
+      notes: [
+        'HIGH RISK of airway obstruction — monitor closely.',
+        'Ensure airway management plan is in place.',
+      ],
+      warnings: ['Risk of airway obstruction — urgent airway monitoring required.'],
+    },
+
+    haemophilia_b_nose_gum: {
+      title: 'Nose / Gum Bleed',
+      agents: [
+        {
+          type: 'factor', pill: 'factor', name: 'Factor IX Concentrate',
+          rows: [
+            { phase: 'Treatment', label: 'Single dose (as needed)', dose: d(20,wt), unit: 'IU', route: 'I/V stat', freq: 'PRN' },
+          ]
+        },
+        {
+          type: 'adjuvant', pill: 'adjuvant', name: 'Tranexamic Acid (Transamine)',
+          rows: [
+            { phase: 'Treatment', label: 'Systemic + topical', dose: d(15,wt), unit: 'mg', route: 'P.O / I/V + local', freq: 'TDS' },
+          ]
+        },
+      ],
+      notes: [
+        'Apply Transamine locally to bleeding site.',
+        'Petroleum jelly in nostrils with cotton buds regularly after epistaxis stops.',
+        'ENT opinion for Little\'s area bleeding.',
+      ],
+    },
+
+    // ---- VWD (SEVERE) ----
+    vwd_severe_major_surgery: {
+      title: 'Major Surgery',
+      agents: [
+        {
+          type: 'factor', pill: 'factor', name: 'VWF Concentrate',
+          rows: [
+            { phase: 'Pre-Op', label: 'Pre-Op (1 hr before)', dose: d(60,wt), unit: 'IU', route: 'I/V stat', freq: 'Single dose' },
+            { phase: 'Post-Op', label: 'Day 1–3', dose: d(40,wt), unit: 'IU', route: 'I/V stat', freq: 'Once daily' },
+            { phase: 'Post-Op', label: 'Day 4–6', dose: d(20,wt), unit: 'IU', route: 'I/V stat', freq: 'Once daily' },
+            { phase: 'Post-Op', label: 'Day 7–10', dose: d(10,wt), unit: 'IU', route: 'I/V stat', freq: 'Once daily' },
+          ]
+        },
+        {
+          type: 'adjuvant', pill: 'adjuvant', name: 'Tranexamic Acid (Transamine)',
+          rows: [
+            { phase: 'Pre-Op', label: 'Night before (start)', dose: d(15,wt), unit: 'mg', route: 'P.O', freq: 'TDS — for 10–14 days' },
+          ]
+        },
+      ],
+      review: 'Haematology review 2 weeks post-operation.',
+      notes: [
+        'Tailor to patient requirements until haemostasis achieved.',
+        'In case of adequate factor cover, explore surgical cause of bleeding.',
+      ],
+    },
+
+    vwd_severe_circumcision: {
+      title: 'Circumcision',
+      agents: [
+        {
+          type: 'factor', pill: 'factor', name: 'VWF Concentrate',
+          rows: [
+            { phase: 'Pre-Op', label: 'Pre-Op (1 hr before)', dose: d(40,wt), unit: 'IU', route: 'I/V slow stat', freq: 'Single dose' },
+            { phase: 'Post-Op', label: 'Day 1–5', dose: d(20,wt), unit: 'IU', route: 'I/V slow stat', freq: 'Once daily' },
+            { phase: 'Rescue', label: 'If bleeding occurs', dose: `${d(15,wt)}–${d(20,wt)}`, unit: 'IU', route: 'I/V stat', freq: 'Once daily until haemostasis' },
+          ]
+        },
+        {
+          type: 'platelet', pill: 'platelet', name: 'Platelets',
+          rows: [
+            { phase: 'Pre-Op', label: 'Pre-Op (if available)', dose: `${r(wt/10)} bag(s)`, unit: '', route: 'I/V', freq: '1 bag per 10 kg' },
+          ]
+        },
+        {
+          type: 'adjuvant', pill: 'adjuvant', name: 'Tranexamic Acid (Transamine)',
+          rows: [
+            { phase: 'Pre-Op', label: 'Start 12 hrs before, continue 7 days', dose: d(15,wt), unit: 'mg', route: 'P.O', freq: 'TDS' },
+          ]
+        },
+      ],
+      review: 'Haematology review on 8th post-op day.',
+      notes: [
+        'Wound care as directed.',
+        'Tailor to patient requirements until haemostasis achieved.',
+        'No Aspirin. No I/M injections.',
+      ],
+    },
+
+    vwd_severe_delivery: {
+      title: 'Delivery / Labour Cover',
+      agents: [
+        {
+          type: 'factor', pill: 'factor', name: 'VWF Concentrate',
+          rows: [
+            { phase: 'Onset of Labour', label: 'Onset of Labour (stat)', dose: d(50,wt), unit: 'IU', route: 'I/V stat', freq: 'Single dose' },
+            { phase: 'Post-Delivery', label: 'Day 1–3', dose: d(30,wt), unit: 'IU', route: 'I/V stat', freq: 'Once daily' },
+            { phase: 'Post-Delivery', label: 'Day 4–5', dose: d(20,wt), unit: 'IU', route: 'I/V stat', freq: 'Once daily' },
+          ]
+        },
+        {
+          type: 'platelet', pill: 'platelet', name: 'Platelets (if available)',
+          rows: [
+            { phase: 'Onset of Labour', label: 'Onset of Labour', dose: `${r(wt/10)} bag(s)`, unit: '', route: 'I/V', freq: '1 bag per 10 kg' },
+          ]
+        },
+        {
+          type: 'adjuvant', pill: 'adjuvant', name: 'Tranexamic Acid (Transamine)',
+          rows: [
+            { phase: 'Onset of Labour', label: 'Onset of Labour (I/V)', dose: d(15,wt), unit: 'mg', route: 'I/V', freq: '8-hourly' },
+            { phase: 'Post-Delivery', label: 'After day 1 — continue for 10 days', dose: d(15,wt), unit: 'mg', route: 'P.O', freq: '8-hourly' },
+          ]
+        },
+      ],
+      review: 'Haematology review 2 weeks post-delivery.',
+      notes: [
+        'Tailor to patient requirements until haemostasis achieved.',
+        'If adequate factor cover given and excessive bleeding persists — consider platelets and cryoprecipitate.',
+        'In case of adequate factor cover, explore surgical cause of bleeding.',
+        'No Aspirin. No I/M injections.',
+      ],
+    },
+
+    vwd_severe_vsd_repair: {
+      title: 'VSD Repair (Cardiac Surgery)',
+      agents: [
+        {
+          type: 'factor', pill: 'factor', name: 'VWF Concentrate — Pre-Op Recovery Check',
+          rows: [
+            { phase: 'Pre-Op Check', label: 'Recovery check dose (stat)', dose: d(60,wt), unit: 'IU', route: 'I/V slowly', freq: 'Check VWF/FVIII 16–20 min post-infusion; aim >150%' },
+            { phase: 'Pre-Op', label: 'Immediately pre-op', dose: d(60,wt), unit: 'IU', route: 'I/V slowly', freq: 'Single dose' },
+            { phase: 'Post-Op', label: '12 hours post-op', dose: d(60,wt), unit: 'IU', route: 'I/V slowly', freq: 'Single dose' },
+            { phase: 'Post-Op', label: 'Continue daily for 10 days / until healing', dose: d(60,wt), unit: 'IU', route: 'I/V slowly', freq: 'Once daily' },
+          ]
+        },
+        {
+          type: 'adjuvant', pill: 'adjuvant', name: 'Tranexamic Acid (Transamine)',
+          rows: [
+            { phase: 'Pre-Op', label: 'Day before, continue 10 days', dose: 125, unit: 'mg', route: 'P.O / I/V', freq: 'TDS' },
+          ]
+        },
+      ],
+      review: 'Day 11: Review at Haemophilia Treatment Centre.',
+      notes: [
+        'Check VWF/FVIII levels on Day 3 and Day 7 (15–20 min post-infusion) — aim >100%.',
+        'Advice attached from Dr. Ri Liesner, Consultant Paediatric Haemostasis & Thrombosis, Great Ormond Street Hospital London.',
+        'Tailor to patient requirements until haemostasis achieved.',
+      ],
+    },
+
+    vwd_severe_gi_bleed: {
+      title: 'GIT Bleed — VWD Type 3',
+      agents: [
+        {
+          type: 'adjuvant', pill: 'adjuvant', name: 'Cryoprecipitate / FFP',
+          rows: [
+            { phase: 'Treatment', label: 'Daily until bleeding stops', dose: `${r(wt/10)} unit(s)`, unit: '', route: 'I/V', freq: '1 unit per 10 kg daily' },
+          ]
+        },
+        {
+          type: 'platelet', pill: 'platelet', name: 'Platelet Concentrates',
+          rows: [
+            { phase: 'Treatment', label: 'Daily until bleeding stops (give AFTER cryo)', dose: `${r(wt/10)} unit(s)`, unit: '', route: 'I/V', freq: '1 unit per 10 kg daily' },
+          ]
+        },
+      ],
+      notes: [
+        'GIT bleed common in VWD — often associated with angiodysplasia.',
+        'Mostly uncontrolled bleeding not responding to VWF concentrates alone.',
+        'Large VWF multimers (required for haemostasis) are absent in VWF concentrates.',
+        'Platelet VWF deficiency also unaffected by concentrates.',
+        'Platelets to be administered AFTER Cryoprecipitate / FFP.',
+      ],
+      warnings: [
+        'VWF concentrates are INSUFFICIENT for GIT bleed in Type 3 VWD — use Cryoprecipitate/FFP + Platelets.',
+      ],
+    },
+
+  };
+
+  const key = `${diag}_${proc}`;
+  return plans[key] || null;
+}
+
+// ====================== RENDERER ======================
+
+function renderPlan(plan, pt) {
+  const diagDisplay = pt.diagLabel + (pt.operation ? ` — ${pt.operation}` : '');
+
+  let html = `
+    <div class="plan-header">
+      <div class="plan-org">Haemophilia Treatment Centre · WFH Guidelines 3rd Edition</div>
+      <div class="plan-title">${pt.procLabel}</div>
+      <div class="plan-subtitle">${pt.diagLabel}</div>
+    </div>
+
+    <div class="patient-card">
+      <div class="pt-field"><div class="pt-label">Patient Name</div><div class="pt-value">${pt.name}</div></div>
+      <div class="pt-field"><div class="pt-label">Reg No.</div><div class="pt-value">${pt.reg}</div></div>
+      <div class="pt-field"><div class="pt-label">Age</div><div class="pt-value">${pt.age}</div></div>
+      <div class="pt-field"><div class="pt-label">Weight</div><div class="pt-value">${pt.wt} kg</div></div>
+      <div class="pt-field"><div class="pt-label">Date</div><div class="pt-value">${pt.dateStr}</div></div>
+      <div class="pt-field"><div class="pt-label">Clinician</div><div class="pt-value">${pt.clinician}</div></div>
+      <div class="pt-field"><div class="pt-label">Diagnosis</div><div class="pt-value">${pt.diagLabel}</div></div>
+      ${pt.operation ? `<div class="pt-field"><div class="pt-label">Operation</div><div class="pt-value">${pt.operation}</div></div>` : ''}
+    </div>
+  `;
+
+  // Warnings
+  if (plan.warnings && plan.warnings.length) {
+    plan.warnings.forEach(w => {
+      html += `<div class="alert danger">⚠ ${w}</div>`;
+    });
+  }
+
+  // Agent blocks
+  plan.agents.forEach(agent => {
+    html += `
+      <div class="treatment-block">
+        <div class="treatment-block-title">
+          <span class="tbt-pill ${agent.pill}">${agent.type.toUpperCase()}</span>
+          <span class="tbt-name">${agent.name}</span>
+        </div>
+        <table class="dose-table">
+          <thead>
+            <tr>
+              <th>Phase</th>
+              <th>Period</th>
+              <th>Dose</th>
+              <th>Route</th>
+              <th>Frequency</th>
+            </tr>
+          </thead>
+          <tbody>
+    `;
+    agent.rows.forEach(row => {
+      const isPreOp = row.phase && (row.phase.toLowerCase().includes('pre') || row.phase.toLowerCase().includes('onset'));
+      html += `
+        <tr class="${isPreOp ? 'pre-op' : ''}">
+          <td class="day-label">${row.phase}</td>
+          <td>${row.label}</td>
+          <td><span class="dose-val">${row.dose}</span><span class="dose-unit">${row.unit}</span></td>
+          <td>${row.route}</td>
+          <td><span class="freq-tag">${row.freq}</span></td>
+        </tr>
+      `;
+    });
+    html += `</tbody></table></div>`;
+  });
+
+  // Review
+  if (plan.review) {
+    html += `
+      <div class="review-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span><strong>Follow-up:</strong> ${plan.review}</span>
+      </div>
+    `;
+  }
+
+  // Notes
+  if (plan.notes && plan.notes.length) {
+    html += `
+      <div class="notes-block">
+        <h4>Clinical Notes & Precautions</h4>
+        <ul>
+          ${plan.notes.map(n => `<li>${n}</li>`).join('')}
+        </ul>
+      </div>
+    `;
+  }
+
+  // Extra notes
+  if (pt.extraNotes) {
+    html += `
+      <div class="notes-block">
+        <h4>Additional Clinical Notes</h4>
+        <ul><li>${pt.extraNotes.replace(/\n/g,'</li><li>')}</li></ul>
+      </div>
+    `;
+  }
+
+  // Signature
+  html += `
+    <div class="sig-block">
+      <div class="sig-left">
+        Generated: ${new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'})}<br>
+        WFH Guidelines 3rd Edition · HTC Rawalpindi Protocols (Updated Jan–Mar 2021)
+      </div>
+      <div class="sig-right">
+        <div class="sig-name">${pt.clinician !== '—' ? pt.clinician : 'Consultant Haematologist'}</div>
+        <div class="sig-cred">Haematology Treatment Centre</div>
+      </div>
+    </div>
+  `;
+
+  return html;
+}
+</script>
+</body>
+</html>
